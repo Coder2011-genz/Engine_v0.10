@@ -1,0 +1,118 @@
+[
+    {
+        "name": "Cube (0.0, 0.0, 0.0)",
+        "position": [
+            0.0,
+            0.0,
+            0.0
+        ],
+        "rotation": [
+            0.0,
+            1113.17529296875,
+            0.0
+        ],
+        "scale": [
+            1.0,
+            1.0,
+            1.0
+        ],
+        "color": [
+            1.0,
+            1.0,
+            1.0
+        ],
+        "texture_path": "assets/Textures/test.png",
+        "model_path": null,
+        "type": "Cube",
+        "tag": "",
+        "id": "",
+        "set_active": false
+    },
+    {
+        "name": "Ray (0.0, 0.0, 0.0)",
+        "position": [
+            0.0,
+            0.0,
+            0.0
+        ],
+        "rotation": [
+            0.0,
+            35.0,
+            0.0
+        ],
+        "scale": [
+            0.0,
+            0.0,
+            0.0
+        ],
+        "color": [
+            1.0,
+            1.0,
+            1.0
+        ],
+        "texture_path": "assets/Textures/blank.png",
+        "model_path": null,
+        "type": "Ray",
+        "tag": "",
+        "id": "",
+        "set_active": true
+    },
+    {
+        "name": "Cube (0.0, 0.0, -1.399999976158142)",
+        "position": [
+            0.0,
+            0.0,
+            -1.399999976158142
+        ],
+        "rotation": [
+            0.0,
+            45.0,
+            0.0
+        ],
+        "scale": [
+            1.0,
+            1.0,
+            1.0
+        ],
+        "color": [
+            1.0,
+            1.0,
+            1.0
+        ],
+        "texture_path": "assets/Textures/plane_grass.png",
+        "model_path": null,
+        "type": "Cube",
+        "tag": "",
+        "id": "",
+        "set_active": false
+    },
+    {
+        "name": "Sphere (0.0, 0.0, 0.0)",
+        "position": [
+            0.0,
+            0.0,
+            0.0
+        ],
+        "rotation": [
+            90.0,
+            0.0,
+            0.0
+        ],
+        "scale": [
+            1.0,
+            1.0,
+            1.0
+        ],
+        "color": [
+            1.0,
+            1.0,
+            1.0
+        ],
+        "texture_path": "assets/Textures/earth.jpg",
+        "model_path": null,
+        "type": "Sphere",
+        "tag": "",
+        "id": "",
+        "set_active": false
+    }
+]
