@@ -10,15 +10,18 @@ out vec3 frag_color;
 out vec3 v_normal;
 out vec3 v_fragPos;
 out vec2 uv;
+out vec4 frag_pos_light;
 
 uniform mat4 m_model;
 uniform mat4 m_view;
 uniform mat4 m_proj;
+uniform mat4 m_light_space;
 
 void main() {
     frag_color = in_color;
     uv = in_uv;
     gl_Position = m_proj * m_view * m_model * vec4(in_vert, 1.0);
     v_fragPos = vec3(m_model * vec4(in_vert, 1.0));
+    frag_pos_light = m_light_space * m_model * vec4(in_vert, 1.0);
     v_normal = mat3(transpose(inverse(m_model))) * in_normal;
 }
