@@ -1,6 +1,7 @@
 import glfw
 import sys
 import os
+import glm
 sys.path.append(os.path.dirname(__file__))
 from Lighting.Directional import DirectionalLight
 from Render.Camera.FreeCamera import FreeCamera
@@ -85,7 +86,28 @@ class Engine:
         write_log("Editor initialized successfully")
         self.mouse.set_cursor_mode(glfw.CURSOR_DISABLED)
 
+        # ---- Shadow Mapping Setup ----
+        from Shadow import create_depth_buffer
+        self.shadow_map_size = 2048
+        # depth framebuffer & texture
+        self.depth_fbo = create_depth_buffer(self.ctx, self.shadow_map_size)
+        self.depth_texture = self.depth_fbo.depth_attachment
+
+        # depth shader program (render from light's perspective)
+        from Render.Shader import Program as _ShadowProgram
+        self.depth_prog = _ShadowProgram(self.ctx, shader_folder='shaders', shader_name='depth').get_program()
+
+        # light space matrices
+        self.light_view = glm.lookAt(self.light.position, glm.vec3(0.0, 0.0, 0.0), glm.vec3(0.0, 1.0, 0.0))
+        self.light_proj = glm.ortho(-50.0, 50.0, -50.0, 50.0, 1.0, 150.0)
+        self.light_space = self.light_proj * self.light_view
+
     def render(self):
+        # 1. Shadow pass: render depth from light's perspective
+        self.render_shadow()
+
+        # 2. Main pass
+        self.ctx.screen.use()
         self.ctx.clear(color=BG_COLOR)
         self.scene.render()
         self.editor.render()
@@ -133,6 +155,21 @@ class Engine:
         if self.is_mouse_disabled:
             self.camera.mouse_movement(self.mouse.xoffset, self.mouse.yoffset)
             self.camera.movement(self.keyboard, self.delta_time)
+
+    # ---------------- Shadow Rendering ----------------
+    def render_shadow(self):
+        """Render the scene from the light perspective into the depth framebuffer."""
+        self.depth_fbo.clear()
+        self.depth_fbo.use()
+
+        # Supply light space matrix uniform once per frame
+        self.depth_prog['m_light_space'].write(self.light_space)
+
+        # Render every object to depth map
+        for obj in self.scene.objects:
+            if hasattr(obj, 'render_shadow'):
+                obj.render_shadow(self.depth_prog)
+        # Optionally render default objects (light sphere etc.) if needed
 
     def run(self):
         while not glfw.window_should_close(self.window):
