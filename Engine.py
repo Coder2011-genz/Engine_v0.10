@@ -8,6 +8,7 @@ from IO.Delete_cache import *
 from Render.SplashScreen import *
 from Scenes.Scene import Scene
 from Render.Shader import Program
+from Shadow import create_depth_buffer, compute_directional_light_matrices
 from Core.Input.Mouse import Mouse
 from Core.Input.Keyboard import Keyboard
 import moderngl as mgl
@@ -15,6 +16,7 @@ from Editor.Editor import *
 from Core.Config.Setting import *
 from IO.Log import *
 from Render.RenderState.Enable import *
+import glm
 
 
 class Engine:
@@ -73,8 +75,15 @@ class Engine:
         self.shader = Program(self.ctx)
         write_log("Shader program created successfully")
         self.prog = self.shader.get_program()
+        # Shadow depth shader
+        self.shadow_shader = Program(self.ctx, shader_name='shadow_depth')
+        self.shadow_prog = self.shadow_shader.get_program()
         self.light = DirectionalLight()
         write_log("Directional light initialized successfully")
+        # Shadow resources
+        self.shadow_map_size = 2048
+        self.depth_fbo, self.shadow_map = create_depth_buffer(self.ctx, self.shadow_map_size)
+        self.light_view, self.light_proj, self.light_view_proj = compute_directional_light_matrices(self.light.position, glm.vec3(0.0, 0.0, 0.0))
         self.scene = Scene(self)
         write_log("Scene initialized successfully")
         self.keyboard = Keyboard(self)
@@ -86,6 +95,20 @@ class Engine:
         self.mouse.set_cursor_mode(glfw.CURSOR_DISABLED)
 
     def render(self):
+        # Shadow pass
+        self.depth_fbo.clear()
+        self.depth_fbo.use()
+        # Use viewport matching shadow map size
+        self.ctx.viewport = (0, 0, self.shadow_map_size, self.shadow_map_size)
+        # Render depth from light
+        for obj in self.scene.objects:
+            if obj.set_active:
+                obj.render_depth()
+        # Restore default framebuffer
+        self.ctx.screen.use()
+        self.ctx.viewport = (300, HEIGHT - DISPLAY_HEIGHT, DISPLAY_WIDTH, DISPLAY_HEIGHT)
+
+        # Main pass
         self.ctx.clear(color=BG_COLOR)
         self.scene.render()
         self.editor.render()
