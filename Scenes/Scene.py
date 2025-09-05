@@ -47,10 +47,19 @@ class Scene:
         self.objects = [obj for obj in self.objects if obj not in models]
 
     def render(self):
+        # Set shadow uniforms for main rendering pass
+        self.app.shadow_mapping.set_shadow_uniforms(self.app.prog)
+        
         for obj in self.objects:
             self.light_obj.render()
             if obj.set_active:
                 obj.render()
+    
+    def render_depth_pass(self, shadow_program):
+        """Render objects for shadow map generation (depth pass)"""
+        for obj in self.objects:
+            if obj.set_active:
+                obj.render_depth(shadow_program)
 
     def save(self): ...
     # File.Save(self.objects, save_path).save()

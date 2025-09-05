@@ -15,6 +15,7 @@ from Editor.Editor import *
 from Core.Config.Setting import *
 from IO.Log import *
 from Render.RenderState.Enable import *
+from Shadow import ShadowMapping
 
 
 class Engine:
@@ -75,6 +76,11 @@ class Engine:
         self.prog = self.shader.get_program()
         self.light = DirectionalLight()
         write_log("Directional light initialized successfully")
+        
+        # Initialize shadow mapping
+        self.shadow_mapping = ShadowMapping(self.ctx)
+        write_log("Shadow mapping initialized successfully")
+        
         self.scene = Scene(self)
         write_log("Scene initialized successfully")
         self.keyboard = Keyboard(self)
@@ -86,6 +92,15 @@ class Engine:
         self.mouse.set_cursor_mode(glfw.CURSOR_DISABLED)
 
     def render(self):
+        # Store original viewport
+        original_viewport = self.ctx.viewport
+        
+        # First pass: Render depth map for shadows
+        shadow_program = self.shadow_mapping.begin_depth_pass(self.light.position)
+        self.scene.render_depth_pass(shadow_program)
+        self.shadow_mapping.end_depth_pass(original_viewport)
+        
+        # Second pass: Render scene with shadows
         self.ctx.clear(color=BG_COLOR)
         self.scene.render()
         self.editor.render()
