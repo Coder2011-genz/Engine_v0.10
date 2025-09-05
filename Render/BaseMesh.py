@@ -37,6 +37,15 @@ class BaseMesh:
         self.prog['m_model'].write(self.m_model)
         self.prog['m_view'].write(self.camera.m_view)
         self.prog['m_proj'].write(self.camera.m_proj)
+        
+        # Set light space matrix for shadow mapping
+        if hasattr(self.app, 'shadow_mapping'):
+            try:
+                self.prog['m_light_space'].write(self.app.shadow_mapping.get_light_space_matrix_bytes())
+            except KeyError:
+                # Shader doesn't have m_light_space uniform
+                pass
+        
         self.prog['light_position'].write(self.light.position)
         self.prog['light_color'].write(self.light.color)
         self.prog['camera_position'].write(self.camera.position)
@@ -47,3 +56,18 @@ class BaseMesh:
         self.texture.use(location=0)
         self.vao.render(self.render_type)
         self.update()
+    
+    def render_depth(self, shadow_program):
+        """Render object for shadow map generation (depth pass only)"""
+        self.object.get_model_matrix()
+        shadow_program['m_model'].write(self.m_model)
+        
+        # Create simplified VAO for depth-only rendering (no texture/color needed)
+        if not hasattr(self, 'depth_vao'):
+            self.depth_vao = self.ctx.vertex_array(
+                shadow_program,
+                [(self.vbo, self.format, 'in_vert')],
+                index_buffer=self.ibo
+            )
+        
+        self.depth_vao.render(self.render_type)
