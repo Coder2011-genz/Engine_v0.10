@@ -15,6 +15,7 @@ from Editor.Editor import *
 from Core.Config.Setting import *
 from IO.Log import *
 from Render.RenderState.Enable import *
+from Shadow import create_depth_buffer
 
 
 class Engine:
@@ -73,6 +74,10 @@ class Engine:
         self.shader = Program(self.ctx)
         write_log("Shader program created successfully")
         self.prog = self.shader.get_program()
+        # Shadow resources
+        self.depth_prog = self.shader.get_depth_program()
+        self.shadow_map_size = 2048
+        self.shadow_fbo, self.shadow_depth_tex = create_depth_buffer(self.ctx, self.shadow_map_size)
         self.light = DirectionalLight()
         write_log("Directional light initialized successfully")
         self.scene = Scene(self)
