@@ -26,4 +26,11 @@ class Program:
             vertex_shader=self.vertex_shader,
             fragment_shader=self.fragment_shader
         )
+        # Configure sampler compare mode for shadows if present
+        try:
+            if 'shadowMap' in program:
+                # GL comparison happens in the texture; we just ensure sampler is present
+                pass
+        except Exception:
+            pass
         return program

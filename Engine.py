@@ -8,6 +8,7 @@ from IO.Delete_cache import *
 from Render.SplashScreen import *
 from Scenes.Scene import Scene
 from Render.Shader import Program
+from Shadow import create_depth_buffer
 from Core.Input.Mouse import Mouse
 from Core.Input.Keyboard import Keyboard
 import moderngl as mgl
@@ -15,6 +16,7 @@ from Editor.Editor import *
 from Core.Config.Setting import *
 from IO.Log import *
 from Render.RenderState.Enable import *
+import glm
 
 
 class Engine:
@@ -75,6 +77,10 @@ class Engine:
         self.prog = self.shader.get_program()
         self.light = DirectionalLight()
         write_log("Directional light initialized successfully")
+        # Shadow resources
+        self.shadow_program = Program(self.ctx, shader_name='shadow').get_program()
+        self.shadow_fbo, self.shadow_depth = create_depth_buffer(self.ctx, SHADOW_MAP_SIZE)
+        write_log("Shadow framebuffer and program initialized successfully")
         self.scene = Scene(self)
         write_log("Scene initialized successfully")
         self.keyboard = Keyboard(self)
@@ -86,9 +92,40 @@ class Engine:
         self.mouse.set_cursor_mode(glfw.CURSOR_DISABLED)
 
     def render(self):
+        # 1) Shadow pass
+        self.render_shadow_pass()
+        # 2) Forward pass
         self.ctx.clear(color=BG_COLOR)
         self.scene.render()
         self.editor.render()
+
+    def get_light_matrices(self):
+        # Build orthographic light-space matrices for directional light
+        ortho = glm.ortho(-SHADOW_ORTHO_SIZE, SHADOW_ORTHO_SIZE,
+                          -SHADOW_ORTHO_SIZE, SHADOW_ORTHO_SIZE,
+                          SHADOW_NEAR, SHADOW_FAR)
+        view = glm.lookAt(self.light.position,
+                          glm.vec3(0.0, 0.0, 0.0),
+                          glm.vec3(0.0, 1.0, 0.0))
+        return view, ortho
+
+    def render_shadow_pass(self):
+        light_view, light_proj = self.get_light_matrices()
+        # update shadow shader
+        self.shadow_program['m_light_view'].write(light_view)
+        self.shadow_program['m_light_proj'].write(light_proj)
+        # bind fbo and render scene depth
+        prev_viewport = self.ctx.viewport
+        self.shadow_fbo.use()
+        self.ctx.viewport = (0, 0, SHADOW_MAP_SIZE, SHADOW_MAP_SIZE)
+        self.ctx.enable(mgl.DEPTH_TEST)
+        self.ctx.front_face = 'ccw'
+        self.ctx.cull_face = 'back'
+        self.ctx.clear(depth=1.0)
+        self.scene.render_shadow(self.shadow_program)
+        # back to default framebuffer
+        self.ctx.screen.use()
+        self.ctx.viewport = prev_viewport
 
     def update(self):
         self.camera.update()

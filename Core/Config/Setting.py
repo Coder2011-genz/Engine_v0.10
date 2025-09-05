@@ -70,3 +70,9 @@ BG_COLOR = glm.vec3(
 
 GL_MAJOR = get_value('Graphics', 'gl_major', int, 4)
 GL_MINOR = get_value('Graphics', 'gl_minor', int, 6)
+
+# Shadow mapping settings
+SHADOW_MAP_SIZE = get_value('Shadow', 'map_size', int, 2048)
+SHADOW_ORTHO_SIZE = get_value('Shadow', 'ortho_size', float, 50.0)
+SHADOW_NEAR = get_value('Shadow', 'near', float, 0.1)
+SHADOW_FAR = get_value('Shadow', 'far', float, 200.0)
