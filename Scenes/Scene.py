@@ -52,6 +52,13 @@ class Scene:
             if obj.set_active:
                 obj.render()
 
+    def render_shadow(self, shadow_program):
+        # Render only depth using the shadow shader
+        for obj in self.objects:
+            if obj.set_active:
+                if hasattr(obj, 'render_shadow'):
+                    obj.render_shadow(shadow_program)
+
     def save(self): ...
     # File.Save(self.objects, save_path).save()
 
