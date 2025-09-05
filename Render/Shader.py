@@ -27,3 +27,21 @@ class Program:
             fragment_shader=self.fragment_shader
         )
         return program
+
+    def get_depth_program(self):
+        vertex_shader_path = 'shaders/depth.vert'
+        fragment_shader_path = 'shaders/depth.frag'
+
+        if not os.path.exists(vertex_shader_path) or not os.path.exists(fragment_shader_path):
+            raise FileNotFoundError('Depth shaders not found')
+
+        with open(vertex_shader_path, 'r', encoding='utf-8') as file:
+            depth_vs = file.read()
+        with open(fragment_shader_path, 'r', encoding='utf-8') as file:
+            depth_fs = file.read()
+
+        depth_program = self.ctx.program(
+            vertex_shader=depth_vs,
+            fragment_shader=depth_fs
+        )
+        return depth_program
